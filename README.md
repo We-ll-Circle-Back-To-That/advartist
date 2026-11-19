@@ -38,25 +38,59 @@ To be confirmed in sprint 1. Current proposal:
 | --- | --- |
 | Frontend | HTML, CSS and JavaScript, or React (to be decided) |
 | Backend | Node |
-| Database | PostgreSQL with PostGIS |
+| Database | PostgreSQL 16 (PostGIS to be added for radius search) |
 | Maps | MapLibre GL or Leaflet |
 | Environment | Docker Compose |
 
 ## Getting started
 
-These steps will be completed once the development environment exists.
+### Prerequisites
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows or Mac) or Docker Engine with the Compose plugin (Linux)
+- Git
+
+### Run the database locally
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/<your-org>/artisto.git
+git clone https://github.com/We-ll-Circle-Back-To-That/artisto.git
 cd artisto
 
-# 2. Copy the example environment file and fill in your own values
+# 2. Create your own environment file and set a password
 cp .env.example .env
 
-# 3. Start the development environment
-docker compose up
+# 3. Start the database
+docker compose up -d
+
+# 4. Check it is healthy
+docker compose ps
 ```
+
+On Windows PowerShell, use `Copy-Item .env.example .env` for step 2. Open `.env` and replace `change-me` with your own password (letters, numbers and hyphens). Never commit `.env`.
+
+The first start creates the database and runs the SQL files in `db/init/` in order: the schema first, then the starter tags. Check it worked:
+
+```bash
+docker compose exec db psql -U app_dev -d app_dev -c "\dt"
+```
+
+You should see six tables.
+
+### Everyday commands
+
+| Task | Command |
+| --- | --- |
+| Stop (keeps data) | `docker compose stop` |
+| Start again | `docker compose up -d` |
+| View logs | `docker compose logs db` |
+| Open a SQL shell | `docker compose exec db psql -U app_dev -d app_dev` |
+| Reset the database | `docker compose down -v` then `docker compose up -d` |
+
+The SQL in `db/init/` only runs when the database is first created. If someone changes the schema, everyone needs to reset with `docker compose down -v`, which **deletes all local data**.
+
+### Connecting from code
+
+Use `postgres://app_dev:<your-password>@localhost:5432/app_dev`, kept in an environment variable and never written into the code. The database only accepts connections from your own machine.
 
 Never commit `.env` files, keys or passwords. Use `.env.example` to show which variables are needed, with no real values.
 
