@@ -1,23 +1,26 @@
-# Artisto
+# Advartist
 
-Artisto is a full stack web platform that connects creatives with event organisers. Artists build their own profile pages to show their work, and organisers search for them by location, instrument or medium, expected compensation and travel expenses, then get in touch through on-site messaging.
+Advartist is a full stack web platform that connects creatives with event organisers. Artists build their own profile pages to show their work, and organisers search for them by location, medium, expected compensation and travel expenses, then get in touch through on-site messaging.
 
-> **Status:** early development (sprint 1). Details below will change as the stack and design are agreed.
+> **Status:** early development (sprint 2, 26 November to 9 December 2026). Details below will change as the stack and design are agreed. Sprint plans are in [`docs/sprints`](docs/sprints).
 
 ## Features
 
+These are the planned features. Not all of them exist yet.
+
 **For artists and creatives**
 - Profile builder with themes, galleries, music and video embeds, and links (for example Patreon)
+- Tags that describe what you do (anything from poetry to cello), with one main tag
 - Set compensation details and whether travel expenses are covered
 - Control what is public, including an approximate location
 
 **For event organisers**
 - Search within a radius of a location (for example 50km)
-- Filter by instrument or medium, compensation range and travel expenses
-- Contact artists through the on-site inbox
+- Filter by tag, compensation range and travel expenses
+- Contact artists through the on-site inbox once the account has been checked
 
 **Platform**
-- Separate artist and organiser accounts
+- Separate artist and organiser accounts, for people aged 18 and over
 - Reporting, blocking and basic moderation tools
 - Payments are arranged between users off the platform
 
@@ -25,87 +28,65 @@ Artisto is a full stack web platform that connects creatives with event organise
 
 | Name | Role |
 | --- | --- |
-| Megan Sweet | Project lead |
-| Sam Vincent | Backend, database, security |
-| Willow Lane | UI/UX design, frontend, backend |
-| Alice Ireland | UI/UX design, frontend, database |
+| Sam Vincent | Project lead, backend, database, security |
+| Megan Sweet | Project coordination |
+| Willow Lane | UI/UX design |
+| Alice Ireland | Frontend |
 
 ## Tech stack
 
-To be confirmed in sprint 1. Current proposal:
+To be confirmed. Current plan:
 
 | Area | Choice |
 | --- | --- |
-| Frontend | HTML, CSS and JavaScript, or React (to be decided) |
+| Frontend | HTML, CSS and JavaScript, or React (decision in sprint 2) |
 | Backend | Node |
-| Database | PostgreSQL 16 (PostGIS to be added for radius search) |
+| Database | PostgreSQL 16 (PostGIS planned for radius search) |
 | Maps | MapLibre GL or Leaflet |
 | Environment | Docker Compose |
 
 ## Getting started
 
-### Prerequisites
-
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows or Mac) or Docker Engine with the Compose plugin (Linux)
-- Git
-
-### Run the database locally
+You need [Git](https://git-scm.com/) and [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/We-ll-Circle-Back-To-That/artisto.git
-cd artisto
+git clone https://github.com/We-ll-Circle-Back-To-That/advartist.git
+cd advartist
 
-# 2. Create your own environment file and set a password
+# 2. Copy the example environment file, then open .env and set your own password
 cp .env.example .env
 
-# 3. Start the database
+# 3. Start the database in the background
 docker compose up -d
 
-# 4. Check it is healthy
+# 4. Check that it is running and healthy
 docker compose ps
 ```
 
-On Windows PowerShell, use `Copy-Item .env.example .env` for step 2. Open `.env` and replace `change-me` with your own password (letters, numbers and hyphens). Never commit `.env`.
+The database listens on `127.0.0.1:5432` (this computer only). Connect with any PostgreSQL client using the values in your `.env`.
 
-The first start creates the database and runs the SQL files in `db/init/` in order: the schema first, then the starter tags. Check it worked:
+The SQL files in `db/init` run only the first time the database is created. To wipe the local database and start again:
 
 ```bash
-docker compose exec db psql -U app_dev -d app_dev -c "\dt"
+docker compose down -v
+docker compose up -d
 ```
 
-You should see six tables.
-
-### Everyday commands
-
-| Task | Command |
-| --- | --- |
-| Stop (keeps data) | `docker compose stop` |
-| Start again | `docker compose up -d` |
-| View logs | `docker compose logs db` |
-| Open a SQL shell | `docker compose exec db psql -U app_dev -d app_dev` |
-| Reset the database | `docker compose down -v` then `docker compose up -d` |
-
-The SQL in `db/init/` only runs when the database is first created. If someone changes the schema, everyone needs to reset with `docker compose down -v`, which **deletes all local data**.
-
-### Connecting from code
-
-Use `postgres://app_dev:<your-password>@localhost:5432/app_dev`, kept in an environment variable and never written into the code. The database only accepts connections from your own machine.
-
-Never commit `.env` files, keys or passwords. Use `.env.example` to show which variables are needed, with no real values.
+Never commit `.env` files, keys or passwords. `.env.example` shows which variables are needed, with no real values.
 
 ## Contributing
 
-1. Make sure an issue exists for the work and that it is assigned to you.
+1. Make sure a task exists on the project board and that it is assigned to you.
 2. Create a branch from `main` using a clear name:
    - `feature/profile-editor`
    - `fix/search-radius-bug`
    - `docs/update-readme`
 3. Make small, focused commits with clear messages.
 4. Run the tests and linting locally before pushing.
-5. Open a pull request and describe what changed, why, and how to test it.
-6. Another team member reviews it. At least one approval is needed before merging.
-7. Never push directly to `main`.
+5. Open a pull request and describe what changed, why, and how to test it. Link the task.
+6. Another team member reviews it. One approval from someone other than the last person to push is needed, and all review comments must be resolved.
+7. Merge with squash or rebase. Never push directly to `main`; the repository enforces this.
 
 ### Definition of done
 
@@ -117,9 +98,9 @@ Never commit `.env` files, keys or passwords. Use `.env.example` to show which v
 
 ## Project management
 
-- Work is tracked with GitHub Issues and the project board.
+- Code and pull requests live in this GitHub repository; tasks are tracked on the team's Trello board.
 - Sprints last two weeks, with a demo at the end of each one.
-- Sprint 1 focuses on the foundations: repository, environments, database, authentication and designs.
+- Sprint plans are kept in [`docs/sprints`](docs/sprints).
 
 ## Security
 
@@ -128,4 +109,4 @@ Never commit `.env` files, keys or passwords. Use `.env.example` to show which v
 
 ## Licence
 
-This project is proprietary and all rights are reserved by the Artisto development team. No licence is granted to use, copy or distribute the code without written permission. Licensing terms for the client will be agreed separately.
+All rights reserved. No licence is granted to use, copy or distribute the code without written permission. Ownership and licensing terms will be agreed separately with the client.
