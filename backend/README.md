@@ -1,6 +1,6 @@
-# Artisto Backend
+# Advartist Backend
 
-Node.js API for Artisto.
+Node.js API for Advartist.
 
 ## Getting started
 

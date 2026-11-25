@@ -1,7 +1,7 @@
 {
-  "name": "artisto-backend",
+  "name": "advartist-backend",
   "version": "0.1.0",
-  "description": "Backend API for Artisto",
+  "description": "Backend API for advartist",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
