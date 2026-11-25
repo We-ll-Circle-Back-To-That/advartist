@@ -1,0 +1,7 @@
+# Code owners must approve changes to these paths once
+# "Require review from Code Owners" is switched on in the main ruleset.
+# List two people so that either one can approve a PR written by the other
+# (the last person to push can't approve their own work).
+
+/docs/sprints/ @thespiderchef @msweet-cyber
+/.github/ @thespiderchef @msweet-cyber
