@@ -1,0 +1,53 @@
+name: Assign reviewer
+
+# When a PR is opened (or marked ready for review), pick one person from
+# the roster, never the PR author, and make them the reviewer and assignee.
+# The choice is based on the PR number, so reviews rotate evenly without
+# needing to store any state.
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  assign:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pick a reviewer and assign
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          # GitHub usernames of the developers. Edit this list when the team changes.
+          ROSTER: 'Vepello thespiderchef msweet-cyber wlane13'
+        run: |
+          set -euo pipefail
+
+          # Leave PRs alone if someone has already been requested or assigned.
+          existing=$(gh pr view "$PR" --repo "$REPO" --json reviewRequests,assignees \
+            --jq '(.reviewRequests | length) + (.assignees | length)')
+          if [ "$existing" -gt 0 ]; then
+            echo "PR #$PR already has a reviewer or assignee, skipping."
+            exit 0
+          fi
+
+          # Everyone on the roster except the author (case-insensitive).
+          eligible=()
+          for user in $ROSTER; do
+            if [ "${user,,}" != "${AUTHOR,,}" ]; then
+              eligible+=("$user")
+            fi
+          done
+
+          if [ "${#eligible[@]}" -eq 0 ]; then
+            echo "No eligible reviewer for PR #$PR, skipping."
+            exit 0
+          fi
+
+          pick="${eligible[$((PR % ${#eligible[@]}))]}"
+          echo "Assigning PR #$PR (author: $AUTHOR) to $pick"
+          gh pr edit "$PR" --repo "$REPO" --add-reviewer "$pick" --add-assignee "$pick"
