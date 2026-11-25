@@ -3,4 +3,5 @@
   "semi": true,
   "trailingComma": "all",
   "printWidth": 80
+  "endOfLine": "auto"
 }
