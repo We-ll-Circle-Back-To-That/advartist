@@ -1,20 +1,38 @@
 import { Router } from 'express';
 import { hashPassword } from '../auth/password.js';
 import { newToken, hashToken } from '../auth/tokens.js';
-import { registerSchema, verifyEmailSchema, formatIssues } from '../auth/validation.js';
-import { TERMS_VERSION, VERIFICATION_HOURS, REGISTER_MESSAGE } from '../auth/constants.js';
+import {
+  registerSchema,
+  verifyEmailSchema,
+  formatIssues,
+} from '../auth/validation.js';
+import {
+  TERMS_VERSION,
+  VERIFICATION_HOURS,
+  REGISTER_MESSAGE,
+} from '../auth/constants.js';
 
 const PASS_THROUGH = (req, res, next) => next();
 
 // POST /api/auth/register      create an account (starts as pending_email)
 // POST /api/auth/verify-email  activate the account using the emailed token
-export function createAuthRouter({ db, mailer, registerLimiter = PASS_THROUGH, verifyLimiter = PASS_THROUGH }) {
+export function createAuthRouter({
+  db,
+  mailer,
+  registerLimiter = PASS_THROUGH,
+  verifyLimiter = PASS_THROUGH,
+}) {
   const router = Router();
 
   router.post('/register', registerLimiter, async (req, res, next) => {
     const parsed = registerSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ error: 'Validation failed', details: formatIssues(parsed.error) });
+      return res
+        .status(400)
+        .json({
+          error: 'Validation failed',
+          details: formatIssues(parsed.error),
+        });
     }
     const { email, password, role } = parsed.data;
 
@@ -82,7 +100,8 @@ export function createAuthRouter({ db, mailer, registerLimiter = PASS_THROUGH, v
         return true;
       });
 
-      if (!activated) return res.status(400).json({ error: 'Invalid or expired token' });
+      if (!activated)
+        return res.status(400).json({ error: 'Invalid or expired token' });
       return res.status(200).json({ message: 'Email verified' });
     } catch (err) {
       return next(err);
