@@ -27,12 +27,10 @@ export function createAuthRouter({
   router.post('/register', registerLimiter, async (req, res, next) => {
     const parsed = registerSchema.safeParse(req.body);
     if (!parsed.success) {
-      return res
-        .status(400)
-        .json({
-          error: 'Validation failed',
-          details: formatIssues(parsed.error),
-        });
+      return res.status(400).json({
+        error: 'Validation failed',
+        details: formatIssues(parsed.error),
+      });
     }
     const { email, password, role } = parsed.data;
 
