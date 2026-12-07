@@ -22,7 +22,7 @@ function setup({ queryImpl } = {}) {
   app.use(express.json());
   app.use('/api/auth', createAuthRouter({ db, mailer }));
   // Minimal error handler for the tests.
-  app.use((err, req, res, next) => res.status(500).json({ error: 'Internal error' }));
+  app.use((err, req, res, _next) => res.status(500).json({ error: 'Internal error' }));
   return { app, calls, mailer };
 }
 
