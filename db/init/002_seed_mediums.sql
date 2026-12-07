@@ -1,0 +1,46 @@
+/*
+  Starter list of mediums. Edit freely; artists can suggest more, which stay
+  hidden until an admin approves them.
+*/
+
+INSERT INTO mediums (name, kind, category) VALUES
+  ('Guitar', 'instrument', 'Music'),
+  ('Bass guitar', 'instrument', 'Music'),
+  ('Drums', 'instrument', 'Music'),
+  ('Piano', 'instrument', 'Music'),
+  ('Keyboard', 'instrument', 'Music'),
+  ('Violin', 'instrument', 'Music'),
+  ('Cello', 'instrument', 'Music'),
+  ('Saxophone', 'instrument', 'Music'),
+  ('Trumpet', 'instrument', 'Music'),
+  ('Flute', 'instrument', 'Music'),
+  ('Vocals', 'instrument', 'Music'),
+  ('DJ', 'discipline', 'Music'),
+  ('Composer', 'discipline', 'Music'),
+  ('Music producer', 'discipline', 'Music'),
+  ('Painting', 'discipline', 'Visual art'),
+  ('Illustration', 'discipline', 'Visual art'),
+  ('Sculpture', 'discipline', 'Visual art'),
+  ('Digital art', 'discipline', 'Visual art'),
+  ('Mural and street art', 'discipline', 'Visual art'),
+  ('Photography', 'discipline', 'Visual art'),
+  ('Dance', 'discipline', 'Performance'),
+  ('Comedy', 'discipline', 'Performance'),
+  ('Magic', 'discipline', 'Performance'),
+  ('Circus and variety', 'discipline', 'Performance'),
+  ('Spoken word', 'discipline', 'Performance'),
+  ('Acting', 'discipline', 'Performance'),
+  ('Ceramics', 'discipline', 'Craft and design'),
+  ('Textiles', 'discipline', 'Craft and design'),
+  ('Graphic design', 'discipline', 'Craft and design'),
+  ('Jazz', 'style', 'Music'),
+  ('Rock', 'style', 'Music'),
+  ('Classical', 'style', 'Music'),
+  ('Folk', 'style', 'Music'),
+  ('Electronic', 'style', 'Music'),
+  ('Hip hop', 'style', 'Music'),
+  ('Pop', 'style', 'Music'),
+  ('Abstract', 'style', 'Visual art'),
+  ('Realism', 'style', 'Visual art'),
+  ('Portraiture', 'style', 'Visual art')
+ON CONFLICT (kind, name) DO NOTHING;
