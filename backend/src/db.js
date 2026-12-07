@@ -43,6 +43,23 @@ export function createDb(config = readConfig()) {
       }
     },
 
+    // Runs fn(client) inside one database transaction: everything inside it
+    // is saved together, or none of it is if anything throws.
+    async transaction(fn) {
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const result = await fn(client);
+        await client.query('COMMIT');
+        return result;
+      } catch (err) {
+        await client.query('ROLLBACK').catch(() => {});
+        throw err;
+      } finally {
+        client.release();
+      }
+    },
+
     close: () => pool.end(),
   };
 }
