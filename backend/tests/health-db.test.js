@@ -14,14 +14,18 @@ function appWith(db) {
 
 describe('GET /api/health/db', () => {
   it('returns 200 when the database is up', async () => {
-    const res = await request(appWith({ isHealthy: async () => true })).get('/api/health/db');
+    const res = await request(appWith({ isHealthy: async () => true })).get(
+      '/api/health/db',
+    );
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ status: 'ok', database: 'up' });
   });
 
   it('returns 503 with no error details when the database is down', async () => {
-    const res = await request(appWith({ isHealthy: async () => false })).get('/api/health/db');
+    const res = await request(appWith({ isHealthy: async () => false })).get(
+      '/api/health/db',
+    );
 
     expect(res.status).toBe(503);
     expect(res.body).toEqual({ status: 'unavailable', database: 'down' });
@@ -35,7 +39,11 @@ describe('readConfig', () => {
 
   it('reads the settings when they are all present', () => {
     const config = readConfig({
-      DB_HOST: 'localhost', DB_PORT: '5432', DB_NAME: 'x', DB_USER: 'u', DB_PASSWORD: 'p',
+      DB_HOST: 'localhost',
+      DB_PORT: '5432',
+      DB_NAME: 'x',
+      DB_USER: 'u',
+      DB_PASSWORD: 'p',
     });
     expect(config.port).toBe(5432);
     expect(config.database).toBe('x');

@@ -8,6 +8,9 @@ import { getDb } from '../db.js';
 const router = Router();
 
 router.use('/health', healthRoutes);
-router.use('/health/db', createDbHealthRouter({ db: { isHealthy: () => getDb().isHealthy() } }));
+router.use(
+  '/health/db',
+  createDbHealthRouter({ db: { isHealthy: () => getDb().isHealthy() } }),
+);
 
 export default router;
