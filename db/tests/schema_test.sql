@@ -48,7 +48,7 @@ SELECT pg_temp.expect_true('citext extension installed',
 SELECT pg_temp.expect_true('table exists: ' || t,
   to_regclass('public.' || t) IS NOT NULL)
 FROM unnest(ARRAY['places','users','auth_tokens','mediums','artist_profiles',
-                  'artist_mediums','subscriptions','organiser_profiles']) AS t;
+                  'artist_mediums','subscriptions','organiser_profiles','sessions']) AS t;
 SELECT pg_temp.expect_true('view exists: ' || v,
   to_regclass('public.' || v) IS NOT NULL)
 FROM unnest(ARRAY['searchable_artists','organiser_permissions']) AS v;
@@ -183,13 +183,28 @@ SELECT pg_temp.expect_true('approved organiser can contact with no radius limit'
   (SELECT can_contact AND max_radius_km IS NULL AND NOT must_search_from_own_location
      FROM organiser_permissions WHERE user_id = '00000000-0000-0000-0000-000000000002'));
 
+/* ---------- Sessions ---------- */
+SELECT pg_temp.expect_ok('create a login session',
+  $$INSERT INTO sessions (user_id, token_hash, expires_at)
+    VALUES ('00000000-0000-0000-0000-000000000001', '\\x0102030405', now() + interval '7 days')$$);
+SELECT pg_temp.expect_fail('session token hash must be unique',
+  $$INSERT INTO sessions (user_id, token_hash, expires_at)
+    VALUES ('00000000-0000-0000-0000-000000000001', '\\x0102030405', now() + interval '7 days')$$);
+SELECT pg_temp.expect_fail('session must expire after it was created',
+  $$INSERT INTO sessions (user_id, token_hash, expires_at)
+    VALUES ('00000000-0000-0000-0000-000000000001', '\\x0a0b0c', now() - interval '1 day')$$);
+SELECT pg_temp.expect_fail('session needs a real user',
+  $$INSERT INTO sessions (user_id, token_hash, expires_at)
+    VALUES ('00000000-0000-0000-0000-0000000000ff', '\\x0d0e0f', now() + interval '7 days')$$);
+
 /* ---------- Deletes ---------- */
-SELECT pg_temp.expect_ok('deleting a user cascades to profile and mediums',
+SELECT pg_temp.expect_ok('deleting a user cascades to profile, mediums and sessions',
   $$DELETE FROM users WHERE id = '00000000-0000-0000-0000-000000000001'$$);
-SELECT pg_temp.expect_true('no orphaned artist rows after delete',
+SELECT pg_temp.expect_true('no orphaned artist or session rows after delete',
   (SELECT count(*) FROM artist_profiles) = 0
   AND (SELECT count(*) FROM artist_mediums) = 0
-  AND (SELECT count(*) FROM subscriptions) = 0);
+  AND (SELECT count(*) FROM subscriptions) = 0
+  AND (SELECT count(*) FROM sessions) = 0);
 
 \o
 

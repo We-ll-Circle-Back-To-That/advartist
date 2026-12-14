@@ -22,7 +22,9 @@ function setup({ queryImpl } = {}) {
   app.use(express.json());
   app.use('/api/auth', createAuthRouter({ db, mailer }));
   // Minimal error handler for the tests.
-  app.use((err, req, res, _next) => res.status(500).json({ error: 'Internal error' }));
+  app.use((err, req, res, _next) =>
+    res.status(500).json({ error: 'Internal error' }),
+  );
   return { app, calls, mailer };
 }
 
@@ -74,15 +76,20 @@ describe('POST /api/auth/register', () => {
     ['terms not accepted', { acceptedTerms: false }],
     ['extra field (status)', { status: 'active' }],
     ['extra field (id)', { id: 'abc' }],
-  ])('rejects %s with 400 and does not touch the database', async (_label, change) => {
-    const { app, calls, mailer } = setup();
-    const res = await request(app).post('/api/auth/register').send({ ...valid, ...change });
+  ])(
+    'rejects %s with 400 and does not touch the database',
+    async (_label, change) => {
+      const { app, calls, mailer } = setup();
+      const res = await request(app)
+        .post('/api/auth/register')
+        .send({ ...valid, ...change });
 
-    expect(res.status).toBe(400);
-    expect(res.body.error).toBe('Validation failed');
-    expect(calls).toHaveLength(0);
-    expect(mailer.sendVerificationEmail).not.toHaveBeenCalled();
-  });
+      expect(res.status).toBe(400);
+      expect(res.body.error).toBe('Validation failed');
+      expect(calls).toHaveLength(0);
+      expect(mailer.sendVerificationEmail).not.toHaveBeenCalled();
+    },
+  );
 
   it('gives the same reply when the email is already registered, and sends no email', async () => {
     const { app, mailer } = setup({
@@ -100,7 +107,9 @@ describe('POST /api/auth/register', () => {
   it('passes other database errors on as a 500 with no details', async () => {
     const { app } = setup({
       queryImpl: () => {
-        throw Object.assign(new Error('connection refused to 10.0.0.5'), { code: 'ECONNREFUSED' });
+        throw Object.assign(new Error('connection refused to 10.0.0.5'), {
+          code: 'ECONNREFUSED',
+        });
       },
     });
     const res = await request(app).post('/api/auth/register').send(valid);
@@ -122,7 +131,9 @@ describe('POST /api/auth/verify-email', () => {
 
   it('activates the account for a valid token', async () => {
     const { app, calls } = setup();
-    const res = await request(app).post('/api/auth/verify-email').send({ token });
+    const res = await request(app)
+      .post('/api/auth/verify-email')
+      .send({ token });
 
     expect(res.status).toBe(200);
     expect(calls[0].sql).toMatch(/used_at IS NULL/);
@@ -132,7 +143,9 @@ describe('POST /api/auth/verify-email', () => {
 
   it('rejects an unknown, used or expired token with a generic 400', async () => {
     const { app, calls } = setup({ queryImpl: () => ({ rows: [] }) });
-    const res = await request(app).post('/api/auth/verify-email').send({ token });
+    const res = await request(app)
+      .post('/api/auth/verify-email')
+      .send({ token });
 
     expect(res.status).toBe(400);
     expect(res.body).toEqual({ error: 'Invalid or expired token' });
@@ -142,7 +155,9 @@ describe('POST /api/auth/verify-email', () => {
   it('rejects a missing or malformed token without touching the database', async () => {
     const { app, calls } = setup();
     const a = await request(app).post('/api/auth/verify-email').send({});
-    const b = await request(app).post('/api/auth/verify-email').send({ token: 'short' });
+    const b = await request(app)
+      .post('/api/auth/verify-email')
+      .send({ token: 'short' });
 
     expect(a.status).toBe(400);
     expect(b.status).toBe(400);

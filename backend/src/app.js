@@ -6,7 +6,7 @@ import { notFound, errorHandler } from './middleware/errors.js';
 // without opening a network port.
 const app = express();
 
-app.use(express.json({ limit: '10kb' }))
+app.use(express.json({ limit: '10kb' }));
 app.use('/api', routes);
 app.use(notFound);
 app.use(errorHandler);
