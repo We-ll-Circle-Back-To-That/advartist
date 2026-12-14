@@ -1,4 +1,11 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
+import { fileURLToPath } from 'node:url';
+
+// Load the .env at the repo root (and a backend/.env if someone has one),
+// wherever the server is started from. Values already set in the real
+// environment win, so CI and production are unaffected.
+const rootEnv = fileURLToPath(new URL('../../../.env', import.meta.url));
+dotenv.config({ path: [rootEnv, '.env'], quiet: true });
 
 const config = {
   env: process.env.NODE_ENV ?? 'development',
