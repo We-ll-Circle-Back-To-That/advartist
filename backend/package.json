@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
+    "db:import-places": "node scripts/import-places.js",
     "format:check": "prettier --check ."
   },
   "dependencies": {

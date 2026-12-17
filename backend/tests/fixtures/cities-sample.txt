@@ -1,0 +1,8 @@
+2643743	London	London		51.50853	-0.12574	P	PPLA	GB		ENG				7556900			Europe/Test	2024-01-01
+2640377	Plymouth	Plymouth		50.37153	-4.14305	P	PPLA	GB		ENG				260203			Europe/Test	2024-01-01
+2643123	Manchester	Manchester		53.48095	-2.23743	P	PPLA	GB		ENG				541263			Europe/Test	2024-01-01
+2879139	Leipzig	Leipzig		51.33962	12.37129	P	PPLA	DE		13				504971			Europe/Test	2024-01-01
+2950159	Berlin	Berlin		52.52437	13.41053	P	PPLA	DE		16				3426354			Europe/Test	2024-01-01
+727011	Sofia	Sofia		42.69751	23.32415	P	PPLA	BG		42				1152556			Europe/Test	2024-01-01
+1	Nowhere	Nowhere		95.0	10.0	P	PPLA	GB		ENG				100			Europe/Test	2024-01-01
+999	Broken	Broken
